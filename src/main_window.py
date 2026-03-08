@@ -92,6 +92,14 @@ class MainWindow(QMainWindow):
             "font-size: 24px; font-weight: bold; color: #333; margin-left: 20px;"
         )
         option_layout.addWidget(self._chord_name_label)
+
+        # MIDI入力で認識したコード名（薄青色）
+        self._midi_chord_label = QLabel("")
+        self._midi_chord_label.setStyleSheet(
+            "font-size: 24px; font-weight: bold; color: #6cb4ff; margin-left: 16px;"
+        )
+        option_layout.addWidget(self._midi_chord_label)
+
         option_layout.addStretch()
         right_layout.addLayout(option_layout)
 
@@ -185,6 +193,11 @@ class MainWindow(QMainWindow):
     def _on_midi_notes_changed(self, active_notes: set):
         """MIDI入力が変更されたとき"""
         self._staff_widget.set_midi_notes(active_notes)
+
+        # MIDI入力コードを認識してラベルに表示
+        all_chords = self._chord_list.get_all_chords()
+        recognized = MidiHandler.recognize_chord(active_notes, all_chords)
+        self._midi_chord_label.setText(recognized)
 
         # コード進行モードで一致判定
         if self._mode == "progression" and self._current_chord and active_notes:

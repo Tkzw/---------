@@ -149,3 +149,22 @@ class MidiHandler(QObject):
     def midi_notes_to_pitch_classes(cls, midi_notes: set[int]) -> set[int]:
         """MIDIノート番号のセットからピッチクラスのセットを返す"""
         return {n % 12 for n in midi_notes}
+
+    @classmethod
+    def recognize_chord(cls, midi_notes: set[int], all_chords: list[dict]) -> str:
+        """MIDIノートのセットからコード名を推定して返す。
+        完全一致するコードが複数あればスラッシュ区切りで結合して返す。
+        一致なしは空文字列を返す。
+        """
+        if not midi_notes:
+            return ""
+        midi_pcs = cls.midi_notes_to_pitch_classes(midi_notes)
+        matches = []
+        for chord in all_chords:
+            try:
+                chord_pcs = cls.get_pitch_classes_for_chord(chord['notes'])
+            except (ValueError, KeyError):
+                continue
+            if chord_pcs == midi_pcs:
+                matches.append(chord['name'])
+        return " / ".join(matches) if matches else ""
